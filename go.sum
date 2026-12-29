@@ -1,2 +1,4 @@
 github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
+github.com/timzifer/go-objc v0.0.0-20261229185230-13a597aa1d69 h1:5TBDXDVndA5C8+QGY8WKeUyAtV9lF3gYjjXXoH8LEhU=
+github.com/timzifer/go-objc v0.0.0-20261229185230-13a597aa1d69/go.mod h1:ovtsTs0zDHpwYAr3FPVzF+8bS/vQ+dznR0nZWBcuX7w=
