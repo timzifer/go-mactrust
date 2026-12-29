@@ -1,4 +1,4 @@
-# Objective-C messages of package codesign; see internal/sym/symbols.txt.
+# Objective-C messages of package codesign; see go-objc for the format.
 # Regenerate after editing: go generate ./codesign
 
 NSMutableDictionary +dictionary

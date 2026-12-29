@@ -114,31 +114,31 @@ func TestAccessControlConstraints(t *testing.T) {
 	}
 }
 
-// TestOpenManual needs a finger: APPKIT_TEST_TOUCHID=1 go test -run Manual -v ./secureenclave
+// TestOpenManual needs a finger: MACTRUST_TEST_TOUCHID=1 go test -run Manual -v ./secureenclave
 // It asks twice: touch the first time, cancel the second; a third dialog
 // closes by itself after five seconds.
 func TestOpenManual(t *testing.T) {
-	if os.Getenv("APPKIT_TEST_TOUCHID") == "" {
-		t.Skip("set APPKIT_TEST_TOUCHID=1 to try Touch ID")
+	if os.Getenv("MACTRUST_TEST_TOUCHID") == "" {
+		t.Skip("set MACTRUST_TEST_TOUCHID=1 to try Touch ID")
 	}
 	secret := []byte("correct horse battery staple")
 	keyBlob, sealed := sealOrSkip(t, secret, keyFlags)
 	ctx, stop := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer stop()
 
-	got, err := Open(ctx, keyBlob, sealed, "test appkit/secureenclave (touch)")
+	got, err := Open(ctx, keyBlob, sealed, "test mactrust/secureenclave (touch)")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !bytes.Equal(got, secret) {
 		t.Fatalf("Open = %q, want %q", got, secret)
 	}
-	if _, err := Open(ctx, keyBlob, sealed, "test appkit/secureenclave (cancel)"); !errors.Is(err, ErrCancelled) {
+	if _, err := Open(ctx, keyBlob, sealed, "test mactrust/secureenclave (cancel)"); !errors.Is(err, ErrCancelled) {
 		t.Errorf("cancel: %v, want ErrCancelled", err)
 	}
 	short, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	if _, err := Open(short, keyBlob, sealed, "test appkit/secureenclave (wait)"); !errors.Is(err, context.DeadlineExceeded) {
+	if _, err := Open(short, keyBlob, sealed, "test mactrust/secureenclave (wait)"); !errors.Is(err, context.DeadlineExceeded) {
 		t.Errorf("timeout: %v, want DeadlineExceeded", err)
 	}
 }
@@ -175,11 +175,11 @@ func TestWipe(t *testing.T) {
 	}
 }
 
-// TestOpenAllManual needs a finger: APPKIT_TEST_TOUCHID=1 go test -run OpenAllManual -v ./secureenclave
+// TestOpenAllManual needs a finger: MACTRUST_TEST_TOUCHID=1 go test -run OpenAllManual -v ./secureenclave
 // It asks once for three keys: touch. Then once more: cancel.
 func TestOpenAllManual(t *testing.T) {
-	if os.Getenv("APPKIT_TEST_TOUCHID") == "" {
-		t.Skip("set APPKIT_TEST_TOUCHID=1 to try Touch ID")
+	if os.Getenv("MACTRUST_TEST_TOUCHID") == "" {
+		t.Skip("set MACTRUST_TEST_TOUCHID=1 to try Touch ID")
 	}
 	secrets := [][]byte{[]byte("one"), []byte("two"), []byte("three")}
 	items := make([]Item, len(secrets))
@@ -190,7 +190,7 @@ func TestOpenAllManual(t *testing.T) {
 	defer stop()
 
 	start := time.Now()
-	got, err := OpenAll(ctx, items, "test appkit/secureenclave: 3 keys (touch once)")
+	got, err := OpenAll(ctx, items, "test mactrust/secureenclave: 3 keys (touch once)")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -200,7 +200,7 @@ func TestOpenAllManual(t *testing.T) {
 			t.Errorf("secret %d = %q, want %q", i, got[i], secrets[i])
 		}
 	}
-	if _, err := OpenAll(ctx, items, "test appkit/secureenclave: 3 keys (cancel)"); !errors.Is(err, ErrCancelled) {
+	if _, err := OpenAll(ctx, items, "test mactrust/secureenclave: 3 keys (cancel)"); !errors.Is(err, ErrCancelled) {
 		t.Errorf("cancel: %v, want ErrCancelled", err)
 	}
 }

@@ -55,10 +55,10 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 )
 
-//go:generate go run ../cmd/objcgen
+//go:generate go run github.com/timzifer/go-objc/cmd/objcgen
 
 const (
 	securityPath  = "/System/Library/Frameworks/Security.framework/Security"
@@ -78,13 +78,13 @@ const (
 var (
 	// ErrUnsupported: the system lacks the Security functions this package
 	// uses.
-	ErrUnsupported = errors.New("appkit/keychain: not supported on this system")
+	ErrUnsupported = errors.New("mactrust/keychain: not supported on this system")
 	// ErrNotFound: there is no item with this service and account.
-	ErrNotFound = errors.New("appkit/keychain: item not found")
+	ErrNotFound = errors.New("mactrust/keychain: item not found")
 	// ErrCancelled: macOS asked the person whether this program may use the
 	// item, and they chose Deny or Cancel (errSecUserCanceled,
 	// errSecAuthFailed).
-	ErrCancelled = errors.New("appkit/keychain: cancelled")
+	ErrCancelled = errors.New("mactrust/keychain: cancelled")
 )
 
 // Error is an OSStatus the Security framework returned that has no sentinel
@@ -97,7 +97,7 @@ type Error struct {
 }
 
 func (e *Error) Error() string {
-	return fmt.Sprintf("appkit/keychain: %s: %s (OSStatus %d)", e.Op, e.Description, e.Status)
+	return fmt.Sprintf("mactrust/keychain: %s: %s (OSStatus %d)", e.Op, e.Description, e.Status)
 }
 
 // C functions and constants, resolved by bind.
@@ -127,7 +127,7 @@ var (
 
 func bind() error {
 	bindOnce.Do(func() {
-		if err := symbols.Resolve("appkit/keychain", securityPath); err != nil {
+		if err := symbols.Resolve("mactrust/keychain", securityPath); err != nil {
 			bindErr = fmt.Errorf("%w (%v)", ErrUnsupported, err)
 			return
 		}

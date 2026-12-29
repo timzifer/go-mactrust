@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/timzifer/appkit/peer"
+	"github.com/timzifer/go-mactrust/peer"
 )
 
 // selfToken returns the audit token of this process, through a socket pair.
@@ -92,8 +92,11 @@ func TestOfSelf(t *testing.T) {
 	if ok, err := Satisfies(selfToken(t), "anchor apple"); err != nil || ok {
 		t.Errorf("Satisfies(self, anchor apple) = %v, %v; want false", ok, err)
 	}
-	if ok, err := Satisfies(selfToken(t), "cdhash H\""+hex.EncodeToString(sig.CDHash)+"\""); err != nil || !ok {
-		t.Errorf("Satisfies(self, its own cdhash) = %v, %v; want true", ok, err)
+	// On Intel it does not sign, and what is not signed has no cdhash.
+	if len(sig.CDHash) > 0 {
+		if ok, err := Satisfies(selfToken(t), "cdhash H\""+hex.EncodeToString(sig.CDHash)+"\""); err != nil || !ok {
+			t.Errorf("Satisfies(self, its own cdhash) = %v, %v; want true", ok, err)
+		}
 	}
 }
 

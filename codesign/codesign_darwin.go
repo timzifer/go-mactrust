@@ -51,11 +51,11 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
-	"github.com/timzifer/appkit/peer"
+	"github.com/timzifer/go-mactrust/peer"
+	akobjc "github.com/timzifer/go-objc"
 )
 
-//go:generate go run ../cmd/objcgen
+//go:generate go run github.com/timzifer/go-objc/cmd/objcgen
 
 const (
 	securityPath  = "/System/Library/Frameworks/Security.framework/Security"
@@ -85,12 +85,12 @@ const (
 var (
 	// ErrUnsupported: the system lacks the Security functions this package
 	// uses.
-	ErrUnsupported = errors.New("appkit/codesign: not supported on this system")
+	ErrUnsupported = errors.New("mactrust/codesign: not supported on this system")
 	// ErrNoProcess: no process runs that the token or PID names; for a
 	// token, also once the process exec'd another program.
-	ErrNoProcess = errors.New("appkit/codesign: no such process")
+	ErrNoProcess = errors.New("mactrust/codesign: no such process")
 	// ErrBadRequirement: a requirement string Satisfies cannot compile.
-	ErrBadRequirement = errors.New("appkit/codesign: invalid requirement")
+	ErrBadRequirement = errors.New("mactrust/codesign: invalid requirement")
 )
 
 // Error is an OSStatus the Security framework returned that has no sentinel
@@ -102,7 +102,7 @@ type Error struct {
 }
 
 func (e *Error) Error() string {
-	return fmt.Sprintf("appkit/codesign: %s: %s (OSStatus %d)", e.Op, e.Description, e.Status)
+	return fmt.Sprintf("mactrust/codesign: %s: %s (OSStatus %d)", e.Op, e.Description, e.Status)
 }
 
 // Kind is what signed a program.
@@ -480,7 +480,7 @@ var (
 
 func bind() error {
 	bindOnce.Do(func() {
-		if err := symbols.Resolve("appkit/codesign", securityPath); err != nil {
+		if err := symbols.Resolve("mactrust/codesign", securityPath); err != nil {
 			bindErr = fmt.Errorf("%w (%v)", ErrUnsupported, err)
 			return
 		}

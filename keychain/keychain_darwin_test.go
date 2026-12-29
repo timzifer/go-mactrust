@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	akobjc "github.com/timzifer/appkit/objc"
+	akobjc "github.com/timzifer/go-objc"
 )
 
 // throwaway returns a service name no real item has and removes the item of
@@ -19,7 +19,7 @@ func throwaway(t *testing.T, account string) string {
 	if _, err := rand.Read(b); err != nil {
 		t.Fatal(err)
 	}
-	service := "com.github.timzifer.appkit.test." + hex.EncodeToString(b)
+	service := "com.github.timzifer.go-mactrust.test." + hex.EncodeToString(b)
 	t.Cleanup(func() {
 		if err := Delete(service, account); err != nil {
 			t.Errorf("cleanup: %v", err)
@@ -37,7 +37,7 @@ func TestRoundTrip(t *testing.T) {
 	if _, err := Get(service, account); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("Get before Set: %v; want ErrNotFound", err)
 	}
-	if err := Set(service, account, "appkit keychain test", []byte("first")); err != nil {
+	if err := Set(service, account, "mactrust keychain test", []byte("first")); err != nil {
 		t.Fatal(err)
 	}
 	if err := Set(service, account, "", []byte("second")); err != nil {

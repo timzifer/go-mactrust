@@ -66,9 +66,9 @@ const (
 var (
 	// ErrUnsupported: the system lacks the functions this package uses,
 	// or answers in a form it does not know.
-	ErrUnsupported = errors.New("appkit/peer: not supported on this system")
+	ErrUnsupported = errors.New("mactrust/peer: not supported on this system")
 	// ErrNotUnix: the connection is not a Unix domain socket.
-	ErrNotUnix = errors.New("appkit/peer: not a Unix domain socket")
+	ErrNotUnix = errors.New("mactrust/peer: not a Unix domain socket")
 )
 
 // Token is an audit token (audit_token_t): the identity of a process as the
@@ -87,7 +87,7 @@ const Size = 32
 func FromBytes(b []byte) (Token, error) {
 	var t Token
 	if len(b) != Size {
-		return t, fmt.Errorf("appkit/peer: an audit token has %d bytes, not %d", Size, len(b))
+		return t, fmt.Errorf("mactrust/peer: an audit token has %d bytes, not %d", Size, len(b))
 	}
 	for i := range t.val {
 		t.val[i] = binary.NativeEndian.Uint32(b[4*i:])
@@ -148,7 +148,7 @@ func (t Token) String() string {
 func TokenOf(c syscall.Conn) (Token, error) {
 	rc, err := c.SyscallConn()
 	if err != nil {
-		return Token{}, fmt.Errorf("appkit/peer: %w", err)
+		return Token{}, fmt.Errorf("mactrust/peer: %w", err)
 	}
 	return TokenOfRaw(rc)
 }
@@ -160,7 +160,7 @@ func TokenOfRaw(rc syscall.RawConn) (Token, error) {
 		terr error
 	)
 	if err := rc.Control(func(fd uintptr) { t, terr = tokenOfFD(int(fd)) }); err != nil {
-		return Token{}, fmt.Errorf("appkit/peer: %w", err)
+		return Token{}, fmt.Errorf("mactrust/peer: %w", err)
 	}
 	return t, terr
 }
@@ -173,7 +173,7 @@ func tokenOfFD(fd int) (Token, error) {
 	// is something else entirely. Make sure this is a Unix socket first.
 	sa, err := syscall.Getsockname(fd)
 	if err != nil {
-		return Token{}, fmt.Errorf("appkit/peer: getsockname: %w", err)
+		return Token{}, fmt.Errorf("mactrust/peer: getsockname: %w", err)
 	}
 	if _, ok := sa.(*syscall.SockaddrUnix); !ok {
 		return Token{}, ErrNotUnix
@@ -183,7 +183,7 @@ func tokenOfFD(fd int) (Token, error) {
 	r, _, e := purego.SyscallN(getsockopt, uintptr(fd), solLocal, localPeerToken,
 		uintptr(unsafe.Pointer(&t.val)), uintptr(unsafe.Pointer(&n)))
 	if int32(r) != 0 {
-		return Token{}, fmt.Errorf("appkit/peer: getsockopt LOCAL_PEERTOKEN: %w", errno(e))
+		return Token{}, fmt.Errorf("mactrust/peer: getsockopt LOCAL_PEERTOKEN: %w", errno(e))
 	}
 	if n != Size {
 		return Token{}, fmt.Errorf("%w (LOCAL_PEERTOKEN returned %d bytes)", ErrUnsupported, n)
@@ -226,7 +226,7 @@ func pidVersion(pid int) (int, error) {
 		if errno(e) == 0 || errno(e) == syscall.ESRCH {
 			return 0, syscall.ESRCH
 		}
-		return 0, fmt.Errorf("appkit/peer: proc_pidinfo: %w", errno(e))
+		return 0, fmt.Errorf("mactrust/peer: proc_pidinfo: %w", errno(e))
 	case n != uniqInfoSize:
 		return 0, fmt.Errorf("%w (proc_pidinfo returned %d bytes, want %d)", ErrUnsupported, n, uniqInfoSize)
 	}

@@ -69,12 +69,10 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	akobjc "github.com/timzifer/appkit/objc"
-
-	"github.com/timzifer/appkit/internal/sym"
+	akobjc "github.com/timzifer/go-objc"
 )
 
-//go:generate go run ../cmd/objcgen
+//go:generate go run github.com/timzifer/go-objc/cmd/objcgen
 
 const (
 	securityPath     = "/System/Library/Frameworks/Security.framework/Security"
@@ -120,24 +118,24 @@ const (
 var (
 	// ErrUnsupported: the system lacks the Security or LocalAuthentication
 	// functions this package uses (macOS 10.15 and later have them).
-	ErrUnsupported = errors.New("appkit/secureenclave: not supported on this system")
+	ErrUnsupported = errors.New("mactrust/secureenclave: not supported on this system")
 	// ErrNotAvailable: neither Touch ID nor a paired watch can be used now
 	// (no Touch ID, no finger enrolled, lid closed, watch not near, no
 	// Secure Enclave). Fall back to a password.
-	ErrNotAvailable = errors.New("appkit/secureenclave: biometry not available")
+	ErrNotAvailable = errors.New("mactrust/secureenclave: biometry not available")
 	// ErrLockout: Touch ID is locked after too many failed attempts until
 	// the login password is typed. Fall back to a password.
-	ErrLockout = errors.New("appkit/secureenclave: biometry locked out")
+	ErrLockout = errors.New("mactrust/secureenclave: biometry locked out")
 	// ErrCancelled: the person cancelled the dialog, or another
 	// authentication replaced it.
-	ErrCancelled = errors.New("appkit/secureenclave: cancelled")
+	ErrCancelled = errors.New("mactrust/secureenclave: cancelled")
 	// ErrBadKey: keyBlob is no key of this Mac's Secure Enclave, or it can
 	// be used without Touch ID or the watch, or its access control is not
 	// the one Seal gives new keys.
-	ErrBadKey = errors.New("appkit/secureenclave: key refused")
+	ErrBadKey = errors.New("mactrust/secureenclave: key refused")
 	// ErrBadSealed: sealed is empty. A sealed secret of another key, or
 	// one that was changed, fails only after the touch, with an *Error.
-	ErrBadSealed = errors.New("appkit/secureenclave: sealed secret does not match the key")
+	ErrBadSealed = errors.New("mactrust/secureenclave: sealed secret does not match the key")
 )
 
 // Error is an error the Security or LocalAuthentication framework returned
@@ -150,7 +148,7 @@ type Error struct {
 }
 
 func (e *Error) Error() string {
-	return fmt.Sprintf("appkit/secureenclave: %s: %s (%s %d)", e.Op, e.Description, e.Domain, e.Code)
+	return fmt.Sprintf("mactrust/secureenclave: %s: %s (%s %d)", e.Op, e.Description, e.Domain, e.Code)
 }
 
 // C functions and constants, resolved by bind.
@@ -191,11 +189,7 @@ var (
 
 func bind() error {
 	bindOnce.Do(func() {
-		if err := sym.Bind(); err != nil {
-			bindErr = err
-			return
-		}
-		if err := symbols.Resolve("appkit/secureenclave", localAuthPath); err != nil {
+		if err := symbols.Resolve("mactrust/secureenclave", localAuthPath); err != nil {
 			bindErr = fmt.Errorf("%w (%v)", ErrUnsupported, err)
 			return
 		}
@@ -291,7 +285,7 @@ func Available() (bool, error) {
 		}
 		// Every LocalAuthentication error here says why not now.
 		if err = mapError("canEvaluatePolicy", nsErr); errors.Is(err, ErrNotAvailable) || errors.Is(err, ErrLockout) ||
-			akobjc.GoString(nsErr.Send(sym.SelDomain)) == localAuthDomain {
+			akobjc.GoString(nsErr.Send(SelDomain)) == localAuthDomain {
 			err = nil
 		}
 	})
@@ -349,7 +343,7 @@ func seal(secret []byte, flags uint64) (keyBlob, sealed []byte, err error) {
 			return
 		}
 		defer cfRelease(attrsOut)
-		toid := objc.ID(attrsOut).Send(sym.SelObjectForKey, akobjc.NSString(attrTokenObjectID))
+		toid := objc.ID(attrsOut).Send(SelObjectForKey, akobjc.NSString(attrTokenObjectID))
 		if toid == 0 {
 			err = &Error{Op: "SecKeyCopyAttributes", Description: "the key has no wrapped representation"}
 			return
@@ -578,7 +572,7 @@ func checkAccessControl(key uintptr) error {
 		return fmt.Errorf("%w: no attributes", ErrBadKey)
 	}
 	defer cfRelease(attrs)
-	have := objc.ID(attrs).Send(sym.SelObjectForKey, objc.ID(kSecAttrAccessControl))
+	have := objc.ID(attrs).Send(SelObjectForKey, objc.ID(kSecAttrAccessControl))
 	if have == 0 {
 		return fmt.Errorf("%w: no access control", ErrBadKey)
 	}
@@ -654,7 +648,7 @@ func decrypt(la objc.ID, keyBlob, sealed []byte) ([]byte, error) {
 
 // newContext returns a new LAContext, retained: release it.
 func newContext() objc.ID {
-	return objc.ID(ClsLAContext).Send(sym.SelAlloc).Send(sym.SelInit)
+	return objc.ID(ClsLAContext).Send(SelAlloc).Send(SelInit)
 }
 
 func dict() objc.ID { return objc.ID(ClsNSMutableDictionary).Send(SelDictionary) }
@@ -688,7 +682,7 @@ func takeError(cfErr uintptr) objc.ID {
 	if cfErr == 0 {
 		return 0
 	}
-	return objc.ID(cfErr).Send(sym.SelAutorelease)
+	return objc.ID(cfErr).Send(SelAutorelease)
 }
 
 // mapError turns an NSError into a sentinel or an *Error.
@@ -698,9 +692,9 @@ func mapError(op string, nsErr objc.ID) error {
 	}
 	e := &Error{
 		Op:          op,
-		Domain:      akobjc.GoString(nsErr.Send(sym.SelDomain)),
-		Code:        objc.Send[int](nsErr, sym.SelCode),
-		Description: akobjc.GoString(nsErr.Send(sym.SelLocalizedDescription)),
+		Domain:      akobjc.GoString(nsErr.Send(SelDomain)),
+		Code:        objc.Send[int](nsErr, SelCode),
+		Description: akobjc.GoString(nsErr.Send(SelLocalizedDescription)),
 	}
 	if s := sentinel(e.Domain, e.Code); s != nil {
 		return fmt.Errorf("%w (%w)", s, e)
