@@ -1,5 +1,15 @@
 # go-mactrust
 
+<p align="center">
+  <img src="docs/images/gopher.png" alt="go-mactrust gopher" width="200">
+</p>
+
+[![CI](https://github.com/timzifer/go-mactrust/actions/workflows/ci.yml/badge.svg)](https://github.com/timzifer/go-mactrust/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/timzifer/go-mactrust.svg)](https://pkg.go.dev/github.com/timzifer/go-mactrust)
+[![Release](https://img.shields.io/github/v/release/timzifer/go-mactrust?sort=semver)](https://github.com/timzifer/go-mactrust/releases)
+[![Go version](https://img.shields.io/github/go-mod/go-version/timzifer/go-mactrust)](go.mod)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Secrets and identities on macOS for Go, without cgo.** Who is asking, may they, and where is the
 secret kept?
 
